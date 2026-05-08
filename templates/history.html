@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>Calculation History</h2>
+  {% if records %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Microscope</th>
+          <th>Measured (mm)</th>
+          <th>Output</th>
+          <th>Result</th>
+          <th>Image</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in records %}
+        <tr>
+          <td>{{ row[0] }}</td>
+          <td>{{ row[1] }}</td>
+          <td>{{ row[2] }}</td>
+          <td>{{ '%.6g' | format(row[4]) }}</td>
+          <td>{{ row[5] }}</td>
+          <td>{{ '%.6g' | format(row[6]) }}</td>
+          <td>
+            {% if row[7] %}
+            <a href="{{ url_for('serve_upload', filename=row[7]) }}" target="_blank">View</a>
+            {% else %}
+            -
+            {% endif %}
+          </td>
+          <td>{{ row[8] }}</td>
+          <td>
+            <form method="post" action="{{ url_for('delete_entry', record_id=row[0]) }}">
+              <button type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No saved calculations yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <form method="post" enctype="multipart/form-data">
+    <label for="username">Username</label>
+    <input id="username" name="username" placeholder="Enter your username" required>
+
+    <label for="specimen_image">Specimen Image</label>
+    <input id="specimen_image" name="specimen_image" type="file" accept="image/*" required>
+
+    <label for="microscope_type">Microscope type</label>
+    <select id="microscope_type" name="microscope_type" required>
+      {% for scope in microscope_types.keys() %}
+      <option value="{{ scope }}">{{ scope }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="output_unit">Output unit</label>
+    <select id="output_unit" name="output_unit" required>
+      {% for measurement in output_units %}
+      <option value="{{ measurement }}">{{ measurement }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="measured_size_mm">Measured specimen size (mm)</label>
+    <input id="measured_size_mm" name="measured_size_mm" placeholder="e.g. 2.5" required>
+
+    <button type="submit">Calculate</button>
+  </form>
+
+  {% if result %}
+  <div class="result-box">
+    <strong>Result:</strong> {{ result }}
+    {% if breakdown %}
+    <pre>{{ breakdown }}</pre>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -19,10 +19,10 @@ ROOT_DIR = Path(__file__).resolve().parent
 UPLOAD_DIRECTORY = ROOT_DIR / "uploads"
 PERMITTED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "bmp"}
 
-web_server = Flask(__name__)
-web_server.secret_key = "a-very-secret-key-for-local-development"
-web_server.config["UPLOAD_FOLDER"] = UPLOAD_DIRECTORY
-web_server.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+app = Flask(__name__)
+app.secret_key = "a-very-secret-key-for-local-development"
+app.config["UPLOAD_FOLDER"] = UPLOAD_DIRECTORY
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 UPLOAD_DIRECTORY.mkdir(exist_ok=True)
 setup_database()
@@ -32,12 +32,12 @@ def is_valid_extension(name):
     return "." in name and name.rsplit(".", 1)[1].lower() in PERMITTED_EXTENSIONS
 
 
-@web_server.route("/uploads/<filename>")
+@app.route("/uploads/<filename>")
 def serve_upload(filename):
-    return send_from_directory(web_server.config["UPLOAD_FOLDER"], filename)
+    return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
 
 
-@web_server.route("/", methods=["GET", "POST"])
+@app.route("/", methods=["GET", "POST"])
 def home_page():
     outcome = None
     step_by_step = None
@@ -71,7 +71,7 @@ def home_page():
                 flash("Measured size must be a positive number.", "warning")
             else:
                 safe_name = secure_filename(uploaded_image.filename)
-                stored_path = web_server.config["UPLOAD_FOLDER"] / f"{datetime.now().strftime('%Y%m%d%H%M%S')}_{safe_name}"
+                stored_path = app.config["UPLOAD_FOLDER"] / f"{datetime.now().strftime('%Y%m%d%H%M%S')}_{safe_name}"
                 uploaded_image.save(stored_path)
                 attached_file = stored_path.name
 
@@ -100,13 +100,13 @@ def home_page():
     )
 
 
-@web_server.route("/history")
+@app.route("/history")
 def history_page():
     entries = retrieve_entries()
     return render_template("history.html", records=entries)
 
 
-@web_server.route("/delete/<int:record_id>", methods=["POST"])
+@app.route("/delete/<int:record_id>", methods=["POST"])
 def delete_entry(record_id):
     remove_entry(record_id)
     flash("Record deleted.", "info")
@@ -114,4 +114,4 @@ def delete_entry(record_id):
 
 
 if __name__ == "__main__":
-    web_server.run(debug=True)
+    app.run(debug=True)
